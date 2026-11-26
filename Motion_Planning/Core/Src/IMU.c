@@ -44,8 +44,7 @@ void IMU_burst_read(uint8_t reg, uint16_t read_length, uint8_t* read_buffer){
 }
 
 int16_t combine_bytes(int8_t data1, int8_t data2){
-	int16_t temp = data1; // assuming data1 is the top byte
-	return (temp << 8) | data2;
+	return (int16_t)(((uint16_t)data1 << 8 | data2));
 }
 
 /*
@@ -66,7 +65,8 @@ void IMU_init(){
 	HAL_Delay(5); // needs at least 200 microseconds before any other writes
 
 	IMU_write(FIFO_CONFIG, 0x40);
-	IMU_write(FIFO_CONFIG1, 0x07);
+	IMU_write(FIFO_CONFIG1, 0x0F);
+	IMU_write(INTF_CONFIG0, 0x33);
 
 
 	IMU_write(SIGNAL_PATH_RESET, 0x02);
@@ -94,17 +94,29 @@ FIFO_Status_t IMU_FIFO_read(IMU_packet_t* current_read){
 
 	// header checks for possible errors
 	if (header & 0x80) {return FIFO_NO_DATA;}
-	if (!(header & 0x40) || !(header & 0x20)) {return FIFO_MISSING_DATA;}
+	if (!(header & 0x40) && !(header & 0x20)) {return FIFO_MISSING_BOTH;}
+	if (!(header & 0x40)) {return FIFO_MISSING_ACCEL;}
+	if (!(header & 0x20)) {return FIFO_MISSING_GYRO;}
 
 	// Now at this point we should know our data is good and can start inputting it
 
+	// these are raw readings and very very wrong for acceleration
 	current_read->accel_x = combine_bytes(read_buffer[1], read_buffer[2]);
 	current_read->accel_y = combine_bytes(read_buffer[3], read_buffer[4]);
 	current_read->accel_z = combine_bytes(read_buffer[5], read_buffer[6]);
 
+	current_read->accel_x = (current_read->accel_x / Accel_Sensitivity);
+	current_read->accel_y = (current_read->accel_y / Accel_Sensitivity);
+	current_read->accel_z = (current_read->accel_z / Accel_Sensitivity);
+
+	// these are also raw gyro readings and need to be converted
 	current_read->gyro_x = combine_bytes(read_buffer[7], read_buffer[8]);
 	current_read->gyro_y = combine_bytes(read_buffer[9], read_buffer[10]);
 	current_read->gyro_z = combine_bytes(read_buffer[11], read_buffer[12]);
+
+	current_read->gyro_x = (current_read->gyro_x / Gyro_Sensitivity);
+	current_read->gyro_y = (current_read->gyro_y / Gyro_Sensitivity);
+	current_read->gyro_z = (current_read->gyro_z / Gyro_Sensitivity);
 
 	current_read->raw_temp = read_buffer[13];
 

@@ -18,10 +18,13 @@
 /* USER CODE END Header */
 /* Includes ------------------------------------------------------------------*/
 #include "main.h"
-#include "IMU.h"
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
+
+#include "main.h"
+#include "IMU.h"
+#include "stdio.h"
 
 /* USER CODE END Includes */
 
@@ -39,7 +42,7 @@ typedef enum {
 /* Private define ------------------------------------------------------------*/
 /* USER CODE BEGIN PD */
 
-#define PWM_PERIOD 8500
+#define PWM_PERIOD 65535
 
 /* USER CODE END PD */
 
@@ -120,15 +123,31 @@ int main(void)
   MX_SPI1_Init();
   /* USER CODE BEGIN 2 */
 
-  //Left side i think
+  HAL_TIM_PWM_Start(&htim1, TIM_CHANNEL_1);
+  HAL_TIM_PWM_Start(&htim1, TIM_CHANNEL_2);
+  HAL_TIM_PWM_Start(&htim1, TIM_CHANNEL_3);
+
+  HAL_TIM_PWM_Start(&htim3, TIM_CHANNEL_1);
+  HAL_TIM_PWM_Start(&htim3, TIM_CHANNEL_2);
+  HAL_TIM_PWM_Start(&htim3, TIM_CHANNEL_3);
+
+  // Left side i think
   set_motor_PWM(&htim1, MOTOR_CH_1, 0.25f);
   set_motor_PWM(&htim1, MOTOR_CH_2, 0.50f);
   set_motor_PWM(&htim1, MOTOR_CH_3, 0.75f);
 
-  //Right side i think
+  // Right side i think
   set_motor_PWM(&htim3, MOTOR_CH_1, 0.75f);
   set_motor_PWM(&htim3, MOTOR_CH_2, 0.50f);
   set_motor_PWM(&htim3, MOTOR_CH_3, 0.25f);
+
+  // IMU Initialization
+  IMU_init();
+
+  IMU_packet_t test;
+
+  uint8_t id = IMU_read(WHO_AM_I);
+  printf("ID: %d", id);
 
   /* USER CODE END 2 */
 
@@ -150,7 +169,26 @@ int main(void)
   /* USER CODE BEGIN WHILE */
   while (1)
   {
+	  uint8_t test_result = IMU_FIFO_read(&test);
+	  id = IMU_read(WHO_AM_I);
+	  printf("ID: %d \r\n", id);
 
+	  if (id == 71){
+		  if (test_result){ // doesn't enter here if its good
+			  printf("Error in reading data: %d \r\n", test_result);
+			  if (test_result >= 2){
+				  printf("Pausing to reset . . . \r\n");
+				  HAL_Delay(200);
+				  IMU_init();
+			  }
+		  }
+		  else{
+			  printf("ax=%d ay=%d az=%d gx=%d gy=%d gz=%d\r\n",
+					  test.accel_x, test.accel_y, test.accel_z,
+					  test.gyro_x, test.gyro_y, test.gyro_z);
+		  }
+	  }
+	  else {printf("Incorrect ID! \r\n");}
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
@@ -227,7 +265,7 @@ static void MX_SPI1_Init(void)
   hspi1.Init.CLKPolarity = SPI_POLARITY_LOW;
   hspi1.Init.CLKPhase = SPI_PHASE_1EDGE;
   hspi1.Init.NSS = SPI_NSS_SOFT;
-  hspi1.Init.BaudRatePrescaler = SPI_BAUDRATEPRESCALER_8;
+  hspi1.Init.BaudRatePrescaler = SPI_BAUDRATEPRESCALER_128;
   hspi1.Init.FirstBit = SPI_FIRSTBIT_MSB;
   hspi1.Init.TIMode = SPI_TIMODE_DISABLE;
   hspi1.Init.CRCCalculation = SPI_CRCCALCULATION_DISABLE;
@@ -433,6 +471,12 @@ static void MX_GPIO_Init(void)
 }
 
 /* USER CODE BEGIN 4 */
+
+int _write(int file, char *ptr, int len)
+{
+    HAL_UART_Transmit(&hcom_uart[COM1], (uint8_t*)ptr, len, HAL_MAX_DELAY);
+    return len;
+} // redirecting printf to the cubeide's serial
 
 /* USER CODE END 4 */
 

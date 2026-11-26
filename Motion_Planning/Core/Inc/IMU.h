@@ -30,6 +30,7 @@
 #define ACCEL_CONFIG0      0x50 // Pretty much the same thing as the gyro but for acceleration, same purpose as well
 #define FIFO_CONFIG1       0x5F
 #define WHO_AM_I           0x75 // identity register
+#define INTF_CONFIG0       0x4C // disable I2C just in case it messes with
 
 #define FIFO_COUNTH        0x2E // reads the FIFO buffer to show the available bytes in there
 #define FIFO_DATA          0x30 // read port
@@ -38,6 +39,12 @@
 extern SPI_HandleTypeDef hspi1; // makes writing the functions easier aka less data types needed to pass
 
 #define FIFO_Packet_Size     16 // The amount of BYTES, not bits, in the packet
+
+#define Accel_Sensitivity  2048 // to correspond with 16gs
+#define Gyro_Sensitivity   16.4 // to correspond with 2000dps
+
+#define to_rads          0.0174 // this is pi / 180 to convert from degrees to rads
+#define gravity             9.8 // to convert into m/s^2
 
 typedef struct{
 	int16_t  accel_x;
@@ -57,7 +64,7 @@ typedef struct{
  * 	1: Debugging in the future will be so much easier since the header byte for the FIFO packet tells us a lot about the current read
  * 	2: Dealing with watermarks sounds like the opposite of fun and this is a single byte to deal with so its much easier
  */
-typedef enum {FIFO_GOOD, FIFO_NO_DATA, FIFO_MISSING_DATA} FIFO_Status_t;
+typedef enum {FIFO_GOOD, FIFO_NO_DATA, FIFO_MISSING_ACCEL, FIFO_MISSING_GYRO, FIFO_MISSING_BOTH} FIFO_Status_t;
 
 
 //TODO: change the read and write functions to incorporate adjustable cs pins when we get the magnetometer .. maybe
