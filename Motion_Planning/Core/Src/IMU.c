@@ -55,7 +55,7 @@ int16_t combine_bytes(int8_t data1, int8_t data2){
 
 void IMU_init(){
 	// under the assumption this is ONLY used at the start and we don't know what state the cs pin is at
-	HAL_GPIO_WritePin(SPI1_IMU_CS_GPIO_Port, SPI1_IMU_CS_Pin, GPIO_PIN_SET);
+	HAL_GPIO_WritePin(SPI1_IMU_CS_GPIO_Port, SPI1_IMU_CS_Pin, GPIO_PIN_RESET);
 	HAL_Delay(50);
 
 	IMU_write(DEVICE_CONFIG, 0x01);

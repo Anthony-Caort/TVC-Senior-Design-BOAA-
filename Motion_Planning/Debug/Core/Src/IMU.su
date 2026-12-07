@@ -1,0 +1,7 @@
+../Core/Src/IMU.c:10:6:IMU_write	24	static
+../Core/Src/IMU.c:20:9:IMU_read	32	static
+../Core/Src/IMU.c:32:6:IMU_burst_read	24	static
+../Core/Src/IMU.c:46:9:combine_bytes	16	static
+../Core/Src/IMU.c:56:6:IMU_init	8	static
+../Core/Src/IMU.c:75:6:IMU_flush	8	static
+../Core/Src/IMU.c:79:15:IMU_FIFO_read	40	static

@@ -25,6 +25,8 @@
 #include "main.h"
 #include "IMU.h"
 #include "magnet.h"
+#include "lidar.h"
+#include "sensor_testing.h"
 #include "stdio.h"
 
 /* USER CODE END Includes */
@@ -65,7 +67,10 @@ TIM_HandleTypeDef htim3;
 
 /* USER CODE BEGIN PV */
 
-volatile IMU_packet_t test;
+// volatile IMU_packet_t test;
+// MAG_packet_t mag_test;
+Lidar_packet_t lidar_test;
+
 
 /* USER CODE END PV */
 
@@ -149,12 +154,18 @@ int main(void)
   set_motor_PWM(&htim3, MOTOR_CH_3, 0.25f);
 
   // IMU Initialization
-  IMU_init();
 
-  //volatile IMU_packet_t test;
+  //IMU_init();
 
-  uint8_t id = IMU_read(WHO_AM_I);
-  printf("ID: %d", id);
+//  uint8_t imu_id = IMU_read(WHO_AM_I);
+//  printf("IMU ID: %d", imu_id);
+
+  // MAG Initialization
+  magnet_init();
+
+  // Lidar initialization
+  Lidar_set_id(lidar_id);
+
 
   /* USER CODE END 2 */
 
@@ -176,26 +187,15 @@ int main(void)
   /* USER CODE BEGIN WHILE */
   while (1)
   {
-	  uint8_t test_result = IMU_FIFO_read(&test);
-	  id = IMU_read(WHO_AM_I);
-	  printf("ID: %d \r\n", id);
+	  // IMU testing, uncomment to test it
+	  // IMU_testing(&test);
 
-	  if (id == 71){
-		  if (test_result){ // doesn't enter here if its good
-			  printf("Error in reading data: %d \r\n", test_result);
-			  if (test_result >= 2){
-				  printf("Pausing to reset . . . \r\n");
-				  HAL_Delay(200);
-				  IMU_init();
-			  }
-		  }
-		  else{
-			  printf("ax=%d ay=%d az=%d gx=%d gy=%d gz=%d\r\n",
-					  test.accel_x, test.accel_y, test.accel_z,
-					  test.gyro_x, test.gyro_y, test.gyro_z);
-		  }
-	  }
-	  else {printf("Incorrect ID! \r\n");}
+	  // Magnetometer testing, uncomment to test it
+//	  magnet_testing(&mag_test);
+
+	  // Lidar testing, uncomment to test it
+	  lidar_testing(&lidar_test);
+
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
@@ -320,7 +320,7 @@ static void MX_SPI1_Init(void)
   hspi1.Init.CLKPolarity = SPI_POLARITY_LOW;
   hspi1.Init.CLKPhase = SPI_PHASE_1EDGE;
   hspi1.Init.NSS = SPI_NSS_SOFT;
-  hspi1.Init.BaudRatePrescaler = SPI_BAUDRATEPRESCALER_128;
+  hspi1.Init.BaudRatePrescaler = SPI_BAUDRATEPRESCALER_64;
   hspi1.Init.FirstBit = SPI_FIRSTBIT_MSB;
   hspi1.Init.TIMode = SPI_TIMODE_DISABLE;
   hspi1.Init.CRCCalculation = SPI_CRCCALCULATION_DISABLE;
@@ -511,7 +511,13 @@ static void MX_GPIO_Init(void)
   __HAL_RCC_GPIOB_CLK_ENABLE();
 
   /*Configure GPIO pin Output Level */
-  HAL_GPIO_WritePin(GPIOB, SPI1_IMU_CS_Pin|SPI_MAG_CS_Pin, GPIO_PIN_RESET);
+  HAL_GPIO_WritePin(GPIOB, SPI1_IMU_CS_Pin|SPI_MAG_CS_Pin, GPIO_PIN_SET);
+
+  /*Configure GPIO pin : LIDAR_READY_Pin */
+  GPIO_InitStruct.Pin = LIDAR_READY_Pin;
+  GPIO_InitStruct.Mode = GPIO_MODE_INPUT;
+  GPIO_InitStruct.Pull = GPIO_NOPULL;
+  HAL_GPIO_Init(LIDAR_READY_GPIO_Port, &GPIO_InitStruct);
 
   /*Configure GPIO pins : SPI1_IMU_CS_Pin SPI_MAG_CS_Pin */
   GPIO_InitStruct.Pin = SPI1_IMU_CS_Pin|SPI_MAG_CS_Pin;

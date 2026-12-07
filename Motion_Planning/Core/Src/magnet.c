@@ -46,18 +46,22 @@ int16_t combine_mag_bytes(int8_t data1, int8_t data2){
 
 // -------------------------------------------------------------------------------
 
-int magnet_init(){
-	magnet_write(POWER, 0x43);
+void magnet_init(){
 
-	if (magnet_read(CHIP_ID) != 0x32){
-		return MAG_OUT_OF_SYNC;
-	}
-	return MAG_GOOD;
+	magnet_write(POWER, 0x01);
+	HAL_Delay(10);
+
+	magnet_write(OP_MODE, 0x00);
+
+//	if (magnet_read(CHIP_ID) != 0x32){
+//		return MAG_OUT_OF_SYNC;
+//	}
+//	return MAG_GOOD;
 }
 
 MAG_Status_t MAG_raw_packet_read(MAG_packet_t* current_read){
 
-	if (magnet_read(CHIP_ID) != 0x32){return MAG_OUT_OF_SYNC;}
+//	if (magnet_read(CHIP_ID) != 0x32){return MAG_OUT_OF_SYNC;}
 
 	current_read->raw_mag_x = combine_mag_bytes(magnet_read(MAG_X_HIGH), magnet_read(MAG_X_LOW));
 	current_read->raw_mag_y = combine_mag_bytes(magnet_read(MAG_Y_HIGH), magnet_read(MAG_Y_LOW));

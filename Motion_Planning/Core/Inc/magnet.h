@@ -68,7 +68,9 @@ uint8_t magnet_read(uint8_t reg);
 void magnet_burst_read(uint8_t reg, uint16_t read_length, uint8_t* read_buffer);
 int16_t combine_mag_bytes(int8_t data1, int8_t data2);
 
-int magnet_init();
+// Later for magnet_init I want to make it int, but for testing purposes and to make my life easier
+// Its void, manually testing id reading for now
+void magnet_init();
 MAG_Status_t MAG_raw_packet_read(MAG_packet_t* current_read);
 
 

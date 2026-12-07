@@ -1,0 +1,4 @@
+../Core/Src/lidar.c:10:16:Lidar_write	3
+../Core/Src/lidar.c:22:16:Lidar_read	3
+../Core/Src/lidar.c:36:16:Lidar_read_dist_data	5
+../Core/Src/lidar.c:52:6:Lidar_set_id	1

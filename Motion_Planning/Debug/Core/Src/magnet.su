@@ -1,0 +1,6 @@
+../Core/Src/magnet.c:10:6:magnet_write	24	static
+../Core/Src/magnet.c:19:9:magnet_read	32	static
+../Core/Src/magnet.c:30:6:magnet_burst_read	24	static
+../Core/Src/magnet.c:43:9:combine_mag_bytes	16	static
+../Core/Src/magnet.c:49:6:magnet_init	8	static
+../Core/Src/magnet.c:62:14:MAG_raw_packet_read	24	static

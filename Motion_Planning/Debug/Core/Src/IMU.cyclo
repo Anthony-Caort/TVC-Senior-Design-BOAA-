@@ -1,0 +1,7 @@
+../Core/Src/IMU.c:10:6:IMU_write	1
+../Core/Src/IMU.c:20:9:IMU_read	1
+../Core/Src/IMU.c:32:6:IMU_burst_read	1
+../Core/Src/IMU.c:46:9:combine_bytes	1
+../Core/Src/IMU.c:56:6:IMU_init	1
+../Core/Src/IMU.c:75:6:IMU_flush	1
+../Core/Src/IMU.c:79:15:IMU_FIFO_read	10

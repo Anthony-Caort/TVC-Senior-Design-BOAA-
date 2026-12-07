@@ -32,17 +32,21 @@
 #define WHO_AM_I           0x75 // identity register
 #define INTF_CONFIG0       0x4C // disable I2C just in case it messes with
 
+// --------------------------------
+
 #define FIFO_COUNTH        0x2E // reads the FIFO buffer to show the available bytes in there
 #define FIFO_DATA          0x30 // read port
 #define REG_BANK_SEL       0x76 // selects the register bank, we usually stay in bank 0 but here just in case we want to implement other registers and stuff
 
+// ---------------------------------
+
+// Other needed defines and spi
+
 extern SPI_HandleTypeDef hspi1; // makes writing the functions easier aka less data types needed to pass
 
 #define FIFO_Packet_Size     16 // The amount of BYTES, not bits, in the packet
-
 #define Accel_Sensitivity  2048 // to correspond with 16gs
 #define Gyro_Sensitivity   16.4 // to correspond with 2000dps
-
 #define to_rads          0.0174 // this is pi / 180 to convert from degrees to rads
 #define gravity             9.8 // to convert into m/s^2
 
